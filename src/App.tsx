@@ -16,17 +16,18 @@ import {
 import { AllTables } from "@/pages/AllTables"
 import { TableDetail } from "@/pages/TableDetail"
 import { Overview } from "@/pages/Overview"
+import { ViewAllLocations } from "@/pages/ViewAllLocations"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { EditModeProvider, useEditMode } from "@/contexts/EditModeProvider"
+import { EditModeProvider } from "@/contexts/EditModeProvider"
 import { useState } from "react"
 
 function AppContent() {
-  const [currentView, setCurrentView] = useState<"overview" | "list" | "detail">("overview")
+  const [currentView, setCurrentView] = useState<"overview" | "list" | "detail" | "locations">("overview")
   const [currentRegion, setCurrentRegion] = useState<"selangor" | "kl">("selangor")
   const [selectedTableId, setSelectedTableId] = useState<string | undefined>()
   const [selectedTableName, setSelectedTableName] = useState<string | undefined>()
 
-  const handleNavigate = (view: "overview" | "list" | "detail", region?: "selangor" | "kl", tableId?: string, tableName?: string) => {
+  const handleNavigate = (view: "overview" | "list" | "detail" | "locations", region?: "selangor" | "kl", tableId?: string, tableName?: string) => {
     setCurrentView(view)
     if (region) {
       setCurrentRegion(region)
@@ -59,6 +60,8 @@ function AppContent() {
                   <BreadcrumbPage>
                     {currentView === "overview" 
                       ? "Overview" 
+                      : currentView === "locations"
+                      ? "All Locations"
                       : currentView === "list" 
                       ? (currentRegion === "selangor" ? "Selangor" : "Kuala Lumpur")
                       : "Table Detail"}
@@ -73,17 +76,22 @@ function AppContent() {
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-4">
           {currentView === "overview" ? (
-            <Overview onNavigateToTables={(region) => {
-              if (region) {
-                handleNavigate("list", region)
-              } else {
-                handleNavigate("list")
-              }
-            }} />
+            <Overview 
+              onNavigateToTables={(region) => {
+                if (region) {
+                  handleNavigate("list", region)
+                } else {
+                  handleNavigate("list")
+                }
+              }}
+              onNavigateToAllLocations={() => handleNavigate("locations")}
+            />
+          ) : currentView === "locations" ? (
+            <ViewAllLocations />
           ) : currentView === "list" ? (
             <AllTables onViewTable={(tableId, tableName) => handleNavigate("detail", currentRegion, tableId, tableName)} region={currentRegion} />
           ) : (
-            <TableDetail onBack={() => handleNavigate("list", currentRegion)} tableId={selectedTableId} tableName={selectedTableName} />
+            <TableDetail tableId={selectedTableId ?? ""} tableName={selectedTableName} />
           )}
         </div>
       </SidebarInset>
@@ -95,6 +103,7 @@ export function App() {
   return (
     <EditModeProvider>
       <AppContent />
+      
     </EditModeProvider>
   )
 }

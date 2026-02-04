@@ -162,7 +162,7 @@ export async function moveTableRows(sourceTableId: string, data: {
               delivery: row.delivery,
               lat: row.lat,
               lng: row.lng,
-              data: row.data,
+              data: row.data || {},
             },
           })
         )
@@ -213,7 +213,7 @@ export async function addTableRow(tableId: string, rowData: TableRowData) {
         delivery: rowData.delivery,
         lat: rowData.lat.toString(),
         lng: rowData.lng.toString(),
-        data: rowData,
+        data: rowData || {},
       },
     })
     
@@ -247,7 +247,7 @@ export async function updateTableRows(_tableId: string, rows: TableRowData[]) {
           delivery: row.delivery,
           lat: row.lat.toString(),
           lng: row.lng.toString(),
-          data: row,
+          data: row || {},
         },
       })
     )

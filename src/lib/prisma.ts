@@ -1,12 +1,20 @@
+/// <reference types="node" />
 import { PrismaClient } from '@prisma/client'
 import { withAccelerate } from '@prisma/extension-accelerate'
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+  prisma: ReturnType<typeof prismaFactory> | undefined
 }
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
-  log: ['query', 'error', 'warn'],
-}).$extends(withAccelerate())
+function prismaFactory() {
+  return new PrismaClient({
+    log: ['query', 'error', 'warn'],
+  }).$extends(withAccelerate())
+}
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+export const prisma = globalForPrisma.prisma ?? prismaFactory()
+
+// Check if 'process' is defined (for environments like browsers)
+if (typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma
+}
